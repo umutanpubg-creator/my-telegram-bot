@@ -7,7 +7,7 @@ from telegram.ext import Application, CommandHandler, ContextTypes, CallbackQuer
 import requests
 
 # ----------------- AYARLAR -----------------
-BOT_TOKEN = "8499178516:AAFFPOTrJg_io5p8D7uOK_2nrJT4V8Oft7s"
+BOT_TOKEN = "8499178516:AAFFPOTrJg_io5p8D7uOK_2nrJT4Oft7s"
 ADMIN_TELEGRAM_ID = 7279061074  # Sadece senin Telegram ID
 VPS_IP = "45.12.254.167"
 PORT = 7388
@@ -22,7 +22,6 @@ logging.basicConfig(
 categories = {"Elektronik": ["Telefon", "Laptop"], "Giyim": ["Tişört", "Pantolon"]}
 user_balances = {}  # {username: bakiye}
 pending_orders = []  # {user, category, product, amount, status}
-# -------------------------------------------
 
 # ---------------- FLASK ----------------
 flask_app = Flask(__name__)
@@ -39,13 +38,12 @@ WEBAPP_HTML = """
 <h3>Kategoriler</h3>
 <ul>
 {% for category, products in categories.items() %}
-  <li>{{ category }} 
-  - <a href="/webapp/admin/delete_category/{{ category }}">Sil</a>
-  <ul>
-  {% for p in products %}
-    <li>{{ p }} - <a href="/webapp/admin/delete_product/{{ category }}/{{ p }}">Sil</a></li>
-  {% endfor %}
-  </ul>
+  <li>{{ category }} - <a href="/webapp/admin/delete_category/{{ category }}">Sil</a>
+    <ul>
+    {% for p in products %}
+      <li>{{ p }} - <a href="/webapp/admin/delete_product/{{ category }}/{{ p }}">Sil</a></li>
+    {% endfor %}
+    </ul>
   </li>
 {% endfor %}
 </ul>
@@ -64,7 +62,7 @@ WEBAPP_HTML = """
 {% for i, o in enumerate(pending_orders) %}
   <li>{{ o['user'] }} - {{ o['category'] }}/{{ o['product'] }} - {{ o['amount'] }}₺ - {{ o['status'] }}
   {% if o['status'] == "beklemede" %}
-  - <a href="/webapp/admin/approve_order/{{ i }}">Ödendi</a>
+    - <a href="/webapp/admin/approve_order/{{ i }}">Ödendi</a>
   {% endif %}
   </li>
 {% endfor %}
@@ -121,16 +119,10 @@ def webapp_buy(category, product):
     balance = user_balances.get(username, 0)
     if balance < price:
         return f"❌ Bakiye yetersiz. Mevcut bakiye: {balance}₺"
-
     user_balances[username] -= price
     pending_orders.append({"user": username, "category": category, "product": product, "amount": price, "status": "beklemede"})
-
     text = f"📦 {username} {category}/{product} siparişi oluşturdu. Ödeme bekleniyor."
-    requests.post(f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage", data={
-        "chat_id": ADMIN_TELEGRAM_ID,
-        "text": text,
-        "parse_mode": "Markdown"
-    })
+    requests.post(f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage", data={"chat_id": ADMIN_TELEGRAM_ID,"text": text,"parse_mode": "Markdown"})
     return f"✅ {product} satın alındı. Admin bilgilendirildi."
 
 # ---------- ADMIN ACTIONS ----------
@@ -174,10 +166,7 @@ def admin_approve_order(index):
         order = pending_orders[index]
         order["status"] = "ödendi"
         text = f"✅ {order['user']} {order['category']}/{order['product']} siparişi ödendi."
-        requests.post(f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage", data={
-            "chat_id": ADMIN_TELEGRAM_ID,
-            "text": text
-        })
+        requests.post(f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage", data={"chat_id": ADMIN_TELEGRAM_ID,"text": text})
     return redirect(url_for("webapp_index", user="admin"))
 
 # ---------- RUN FLASK ----------
