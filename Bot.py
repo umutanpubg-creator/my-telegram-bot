@@ -10,7 +10,7 @@ import requests
 BOT_TOKEN = "8364968870:AAENjrhL1g1WUkJ4twmvJZIRf9gjthNWHzA"
 ADMIN_TELEGRAM_ID = 7279061074  # Kendi Telegram ID'niz
 VPS_IP = "45.12.254.167"
-PORT = 5000
+PORT = 3169
 # -------------------------------------------
 
 logging.basicConfig(format='%(asctime)s - %(name)s - %(levelname)s - %(message)s', level=logging.INFO)
@@ -25,7 +25,7 @@ pending_orders = []
 
 # ---------------- TELEGRAM BOT -------------
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    url = f"http://45.12.254.167:5000/webapp"
+    url = f"http://45.12.254.167:3169/webapp"
     keyboard = [[InlineKeyboardButton("🛍️ Mağazayı Aç", web_app=WebAppInfo(url=url))]]
     reply_markup = InlineKeyboardMarkup(keyboard)
     await update.message.reply_text("Mini mağazayı açmak için butona tıklayın:", reply_markup=reply_markup)
@@ -102,4 +102,5 @@ def webapp_buy(category, product):
 if __name__ == "__main__":
     t = Thread(target=run_telegram_bot)
     t.start()
-    flask_app.run(host="0.0.0.0", port=5000)
+    flask_app.run(host="0.0.0.0", port=3169)
+
